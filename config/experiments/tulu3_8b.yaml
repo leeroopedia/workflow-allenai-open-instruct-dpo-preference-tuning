@@ -1,0 +1,48 @@
+# =============================================================================
+# Tulu 3 — 8B DPO Configuration
+#
+# Reproduces the DPO stage of the Tulu 3 8B post-training pipeline.
+# Hardware: 4 nodes x 8 GPUs (32 GPUs total), DeepSpeed ZeRO Stage 3.
+# Effective batch size: 1 * 32 * 16 = 512.
+#
+# Reference: https://arxiv.org/abs/2411.15124
+# =============================================================================
+
+# -- Model -------------------------------------------------------------------
+model_name_or_path: "allenai/Llama-3.1-Tulu-3-8B-SFT"
+use_flash_attn: true
+torch_dtype: "bfloat16"
+gradient_checkpointing: true
+
+# -- Dataset -----------------------------------------------------------------
+dataset_mixer_list:
+  - "allenai/llama-3.1-tulu-3-8b-preference-mixture"
+  - "1.0"
+max_seq_length: 2048
+chat_template_name: "tulu"
+
+# -- DPO Loss ----------------------------------------------------------------
+loss_type: "dpo_norm"
+beta: 5.0
+
+# -- Training Schedule -------------------------------------------------------
+num_epochs: 1
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 5.0e-7
+lr_scheduler_type: "linear"
+warmup_ratio: 0.1
+weight_decay: 0.0
+seed: 8
+
+# -- Distributed -------------------------------------------------------------
+zero_stage: 3
+
+# -- Logging -----------------------------------------------------------------
+logging_steps: 1
+with_tracking: true
+wandb_project: "tulu3-dpo"
+exp_name: "tulu3_8b_dpo"
+
+# -- Checkpointing -----------------------------------------------------------
+output_dir: "output/tulu3-8b-dpo"

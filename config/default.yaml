@@ -1,0 +1,64 @@
+# =============================================================================
+# DPO Preference Tuning — Default Configuration
+#
+# This configuration provides sensible defaults for training a language model
+# with Direct Preference Optimization.  Override values via CLI arguments or
+# by creating an experiment-specific YAML in config/experiments/.
+# =============================================================================
+
+# -- Model -------------------------------------------------------------------
+model_name_or_path: "meta-llama/Llama-3.1-8B"
+use_flash_attn: true
+torch_dtype: "bfloat16"
+low_cpu_mem_usage: true
+gradient_checkpointing: true
+
+# -- Dataset -----------------------------------------------------------------
+dataset_mixer_list:
+  - "allenai/llama-3.1-tulu-3-8b-preference-mixture"
+  - "1.0"
+max_seq_length: 2048
+preprocessing_num_workers: 4
+chat_template_name: "tulu"
+
+# -- DPO Loss ----------------------------------------------------------------
+loss_type: "dpo_norm"         # length-normalized DPO (SimPO-style)
+beta: 5.0                     # KL-divergence temperature
+gamma_beta_ratio: 0.5         # SimPO margin (only used with simpo loss)
+label_smoothing: 0.0
+
+# -- Training Schedule -------------------------------------------------------
+num_epochs: 1
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 5.0e-7
+lr_scheduler_type: "linear"
+warmup_ratio: 0.1
+weight_decay: 0.0
+max_grad_norm: -1              # -1 disables gradient clipping
+seed: 42
+
+# -- LoRA (disabled by default) ----------------------------------------------
+use_lora: false
+lora_rank: 64
+lora_alpha: 16
+lora_dropout: 0.1
+
+# -- Distributed (DeepSpeed ZeRO) -------------------------------------------
+zero_stage: 3
+offload_optimizer: false
+offload_param: false
+
+# -- Logging -----------------------------------------------------------------
+logging_steps: 1
+with_tracking: false           # Set to true to enable W&B logging
+wandb_project: "dpo-preference-tuning"
+exp_name: "dpo_default"
+
+# -- Checkpointing -----------------------------------------------------------
+output_dir: "output/dpo"
+checkpointing_steps: 500
+keep_last_n_checkpoints: 3
+
+# -- HuggingFace Hub (disabled by default) -----------------------------------
+push_to_hub: false

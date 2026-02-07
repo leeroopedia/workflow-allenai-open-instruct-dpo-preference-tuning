@@ -1,0 +1,25 @@
+# =============================================================================
+# Accelerate configuration for DeepSpeed ZeRO Stage 2.
+#
+# Lighter memory footprint than ZeRO-3 for smaller models or single-node
+# training.
+#
+# Usage:
+#   accelerate launch --config_file config/deepspeed/ds_zero2.yaml \
+#       scripts/train.py --config config/default.yaml
+# =============================================================================
+
+compute_environment: LOCAL_MACHINE
+distributed_type: DEEPSPEED
+deepspeed_config:
+  deepspeed_multinode_launcher: standard
+  zero_stage: 2
+  offload_optimizer_device: none
+  offload_param_device: none
+  gradient_accumulation_steps: 16
+  gradient_clipping: 0.0
+machine_rank: 0
+main_training_function: main
+mixed_precision: bf16
+num_machines: 1
+num_processes: 8
